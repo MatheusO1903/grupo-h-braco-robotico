@@ -12,7 +12,7 @@ Sistema de controle remoto, simulação e automação de rotinas para um braço 
 ## 📸 Visão Geral do Projeto (Simulação, Fluxo e Bancada Física)
 
 ### 1. Montagem Física na Bancada (ESP32 + PCA9685 + 5 Servos)
-![Montagem Física do Braço Robótico](docs/bancada_hardware.jpg)
+![Montagem Física do Braço Robótico](docs/bancada_hardware.png)
 
 ### 2. Simulação de Hardware no Wokwi
 ![Simulação no Wokwi](docs/wokwi_simulacao.png)
