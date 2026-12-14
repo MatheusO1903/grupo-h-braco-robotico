@@ -10,8 +10,8 @@
 // =========================================================================
 // CREDENCIAIS WI-FI (Use "Wokwi-GUEST" para simular ou sua rede 2.4GHz real)
 // =========================================================================
-const char* ssid = "motog";
-const char* password = "eletrica";
+const char* ssid = "Wokwi-GUEST";
+const char* password = "";
 
 // =========================================================================
 // CONFIGURAÇÃO MQTT - GRUPO H
