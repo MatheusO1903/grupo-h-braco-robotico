@@ -1,39 +1,32 @@
 {
   "version": 1,
-  "author": "Grupo H - Braco Robotico 6 Servos",
+  "author": "Grupo H",
   "editor": "wokwi",
   "parts": [
-    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 20, "left": -120 },
-    { "type": "wokwi-servo", "id": "base_0", "top": -160, "left": 180 },
-    { "type": "wokwi-servo", "id": "ombro_dir_1", "top": -80, "left": 180 },
-    { "type": "wokwi-servo", "id": "ombro_esq_2", "top": 0, "left": 180 },
-    { "type": "wokwi-servo", "id": "cotovelo_4", "top": 80, "left": 180 },
-    { "type": "wokwi-servo", "id": "pulso_5", "top": 160, "left": 180 },
-    { "type": "wokwi-servo", "id": "pinca_6", "top": 240, "left": 180 }
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-servo", "id": "servo_base", "top": -140, "left": 220, "attrs": {} },
+    { "type": "wokwi-servo", "id": "servo_ombro_dir", "top": -40, "left": 220, "attrs": {} },
+    { "type": "wokwi-servo", "id": "servo_ombro_esq", "top": 60, "left": 220, "attrs": {} },
+    { "type": "wokwi-servo", "id": "servo_pulso", "top": 160, "left": 220, "attrs": {} },
+    { "type": "wokwi-servo", "id": "servo_pinca", "top": 260, "left": 220, "attrs": {} }
   ],
   "connections": [
-    [ "esp:13", "base_0:PWM", "orange", [] ],
-    [ "esp:5V", "base_0:V+", "red", [] ],
-    [ "esp:GND.1", "base_0:GND", "black", [] ],
-
-    [ "esp:12", "ombro_dir_1:PWM", "orange", [] ],
-    [ "esp:5V", "ombro_dir_1:V+", "red", [] ],
-    [ "esp:GND.1", "ombro_dir_1:GND", "black", [] ],
-
-    [ "esp:14", "ombro_esq_2:PWM", "orange", [] ],
-    [ "esp:5V", "ombro_esq_2:V+", "red", [] ],
-    [ "esp:GND.1", "ombro_esq_2:GND", "black", [] ],
-
-    [ "esp:27", "cotovelo_4:PWM", "orange", [] ],
-    [ "esp:5V", "cotovelo_4:V+", "red", [] ],
-    [ "esp:GND.1", "cotovelo_4:GND", "black", [] ],
-
-    [ "esp:26", "pulso_5:PWM", "orange", [] ],
-    [ "esp:5V", "pulso_5:V+", "red", [] ],
-    [ "esp:GND.1", "pulso_5:GND", "black", [] ],
-
-    [ "esp:25", "pinca_6:PWM", "orange", [] ],
-    [ "esp:5V", "pinca_6:V+", "red", [] ],
-    [ "esp:GND.1", "pinca_6:GND", "black", [] ]
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "servo_base:PWM", "esp:13", "orange", [ "h-40", "v180" ] ],
+    [ "servo_base:V+", "esp:5V", "red", [ "h-50", "v300" ] ],
+    [ "servo_base:GND", "esp:GND.1", "black", [ "h-60", "v220" ] ],
+    [ "servo_ombro_dir:PWM", "esp:12", "yellow", [ "h-40", "v100" ] ],
+    [ "servo_ombro_dir:V+", "esp:5V", "red", [ "h-50", "v200" ] ],
+    [ "servo_ombro_dir:GND", "esp:GND.1", "black", [ "h-60", "v120" ] ],
+    [ "servo_ombro_esq:PWM", "esp:14", "green", [ "h-40", "v20" ] ],
+    [ "servo_ombro_esq:V+", "esp:5V", "red", [ "h-50", "v100" ] ],
+    [ "servo_ombro_esq:GND", "esp:GND.1", "black", [ "h-60", "v20" ] ],
+    [ "servo_pulso:PWM", "esp:27", "blue", [ "h-40", "v-50" ] ],
+    [ "servo_pulso:V+", "esp:5V", "red", [ "h-50", "v0" ] ],
+    [ "servo_pulso:GND", "esp:GND.1", "black", [ "h-60", "v-80" ] ],
+    [ "servo_pinca:PWM", "esp:26", "purple", [ "h-40", "v-130" ] ],
+    [ "servo_pinca:V+", "esp:5V", "red", [ "h-50", "v-100" ] ],
+    [ "servo_pinca:GND", "esp:GND.1", "black", [ "h-60", "v-180" ] ]
   ]
 }

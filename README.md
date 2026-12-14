@@ -3,8 +3,7 @@
 Repositório oficial do **Grupo H** contendo o firmware, simulação eletrônica no Wokwi, fluxos do Node-RED, Dashboard web e persistência em banco de dados SQLite para controle supervisório IoT de um braço robótico de 6 servomotores.
 
 ## 👥 Integrantes — Grupo H
-* **Matheus Henrique dos Santos Oliveira**
-* *(Adicionar nome dos demais integrantes do Grupo H)*
+ **Matheus Henrique dos Santos Oliveira**
 
 ---
 

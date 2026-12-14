@@ -1,14 +1,15 @@
 [
     {
-        "id": "tab_braco_grupo_h",
+        "id": "tab_grupo_h",
         "type": "tab",
         "label": "Grupo H - Braço Robótico",
-        "disabled": false
+        "disabled": false,
+        "info": "Controle supervisório MQTT + SQLite para 4 eixos (5 motores) do Grupo H"
     },
     {
         "id": "mqtt_broker_h",
         "type": "mqtt-broker",
-        "name": "HiveMQ Public (Grupo H)",
+        "name": "HiveMQ Public Broker",
         "broker": "broker.hivemq.com",
         "port": "1883",
         "clientid": "",
@@ -19,241 +20,528 @@
         "cleansession": true
     },
     {
-        "id": "db_sqlite_h",
+        "id": "ui_tab_h",
+        "type": "ui_tab",
+        "name": "Supervisório Robô - Grupo H",
+        "icon": "dashboard",
+        "order": 1
+    },
+    {
+        "id": "ui_group_ctrl",
+        "type": "ui_group",
+        "name": "Controle do Robô",
+        "tab": "ui_tab_h",
+        "order": 1,
+        "disp": true,
+        "width": "10",
+        "collapse": false
+    },
+    {
+        "id": "ui_group_sql",
+        "type": "ui_group",
+        "name": "Rotinas e Histórico",
+        "tab": "ui_tab_h",
+        "order": 2,
+        "disp": true,
+        "width": "14",
+        "collapse": false
+    },
+    {
+        "id": "sql_db_h",
         "type": "sqlitedb",
         "db": "braco_robotico_grupo_h.db",
         "mode": "RWC"
     },
     {
-        "id": "ui_tab_h",
-        "type": "ui_tab",
-        "name": "Grupo H - Braço Robótico",
-        "icon": "dashboard",
-        "order": 1
-    },
-    {
-        "id": "ui_grp_juntas_h",
-        "type": "ui_group",
-        "name": "Grupo H - Controle das Juntas (Canais 0, 1+2, 4, 5, 6)",
-        "tab": "ui_tab_h",
-        "order": 1,
-        "disp": true,
-        "width": "6"
-    },
-    {
-        "id": "ui_grp_db_h",
-        "type": "ui_group",
-        "name": "Grupo H - Banco SQLite (Rotinas & Histórico)",
-        "tab": "ui_tab_h",
-        "order": 2,
-        "disp": true,
-        "width": "6"
-    },
-    {
-        "id": "inj_init_db_h",
+        "id": "inj_init_db",
         "type": "inject",
-        "z": "tab_braco_grupo_h",
-        "name": "Criar Tabelas SQLite (Grupo H)",
-        "props": [{ "p": "topic", "vt": "str" }],
+        "z": "tab_grupo_h",
+        "name": "Criar Tabela SQLite",
+        "props": [
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
         "once": true,
-        "onceDelay": 0.5,
-        "topic": "CREATE TABLE IF NOT EXISTS logs_movimento (id INTEGER PRIMARY KEY AUTOINCREMENT, data_hora DATETIME DEFAULT (datetime('now','localtime')), grupo TEXT, evento TEXT, base INTEGER, ombro_dir INTEGER, ombro_esq INTEGER, cotovelo INTEGER, pulso INTEGER, pinca INTEGER); CREATE TABLE IF NOT EXISTS passos_rotina (id INTEGER PRIMARY KEY AUTOINCREMENT, ordem INTEGER, base INTEGER, ombro INTEGER, cotovelo INTEGER, pulso INTEGER, pinca INTEGER);",
-        "x": 170,
+        "onceDelay": "0.5",
+        "topic": "CREATE TABLE IF NOT EXISTS telemetria_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, data_hora TEXT, origem TEXT, base INTEGER, ombro_dir INTEGER, ombro_esq INTEGER, pulso INTEGER, pinca INTEGER);",
+        "x": 150,
         "y": 60,
-        "wires": [["sql_exec_h"]]
+        "wires": [
+            [
+                "node_sqlite_h"
+            ]
+        ]
     },
     {
-        "id": "sql_exec_h",
-        "type": "sqlite",
-        "z": "tab_braco_grupo_h",
-        "mydb": "db_sqlite_h",
-        "sqlquery": "msg.topic",
-        "sql": "",
-        "name": "SQLite Grupo H",
-        "x": 660,
-        "y": 140,
-        "wires": [["ui_tabela_logs_h"]]
-    },
-    {
-        "id": "mqtt_in_telem_h",
+        "id": "mqtt_in_telemetria",
         "type": "mqtt in",
-        "z": "tab_braco_grupo_h",
+        "z": "tab_grupo_h",
         "name": "Telemetria Grupo H",
         "topic": "grupo_h/braco6dof/telemetria",
         "qos": "0",
         "datatype": "json",
         "broker": "mqtt_broker_h",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
         "x": 150,
         "y": 140,
-        "wires": [["fn_insert_log_h"]]
+        "wires": [
+            [
+                "func_insert_log"
+            ]
+        ]
     },
     {
-        "id": "fn_insert_log_h",
+        "id": "func_insert_log",
         "type": "function",
-        "z": "tab_braco_grupo_h",
-        "name": "Montar INSERT Log SQL",
-        "func": "const p = msg.payload;\nflow.set('ultimo_estado', [p.base, p.ombro_dir, p.cotovelo, p.pulso, p.pinca]);\nmsg.topic = `INSERT INTO logs_movimento (grupo, evento, base, ombro_dir, ombro_esq, cotovelo, pulso, pinca) VALUES ('Grupo H', '${p.evento}', ${p.base}, ${p.ombro_dir}, ${p.ombro_esq}, ${p.cotovelo}, ${p.pulso}, ${p.pinca});`;\nreturn msg;",
-        "x": 410,
-        "y": 140,
-        "wires": [["sql_exec_h"]]
-    },
-    {
-        "id": "sld_0_h",
-        "type": "ui_slider",
-        "z": "tab_braco_grupo_h",
-        "name": "Base",
-        "label": "Canal 0 - Base (Rotação)",
-        "group": "ui_grp_juntas_h",
-        "order": 1,
-        "min": 0,
-        "max": "180",
-        "step": 1,
-        "topic": "0",
-        "x": 130,
-        "y": 240,
-        "wires": [["fn_pub_eixo_h"]]
-    },
-    {
-        "id": "sld_1_h",
-        "type": "ui_slider",
-        "z": "tab_braco_grupo_h",
-        "name": "Ombro Duplo",
-        "label": "Canais 1 & 2 - Ombro (Dir + Esq)",
-        "group": "ui_grp_juntas_h",
-        "order": 2,
-        "min": 0,
-        "max": "180",
-        "step": 1,
-        "topic": "1",
-        "x": 150,
-        "y": 280,
-        "wires": [["fn_pub_eixo_h"]]
-    },
-    {
-        "id": "sld_2_h",
-        "type": "ui_slider",
-        "z": "tab_braco_grupo_h",
-        "name": "Cotovelo",
-        "label": "Canal 4 - Cotovelo",
-        "group": "ui_grp_juntas_h",
-        "order": 3,
-        "min": 0,
-        "max": "180",
-        "step": 1,
-        "topic": "2",
-        "x": 130,
-        "y": 320,
-        "wires": [["fn_pub_eixo_h"]]
-    },
-    {
-        "id": "sld_3_h",
-        "type": "ui_slider",
-        "z": "tab_braco_grupo_h",
-        "name": "Pulso",
-        "label": "Canal 5 - Pulso",
-        "group": "ui_grp_juntas_h",
-        "order": 4,
-        "min": 0,
-        "max": "180",
-        "step": 1,
-        "topic": "3",
-        "x": 130,
-        "y": 360,
-        "wires": [["fn_pub_eixo_h"]]
-    },
-    {
-        "id": "sld_4_h",
-        "type": "ui_slider",
-        "z": "tab_braco_grupo_h",
-        "name": "Pinça",
-        "label": "Canal 6 - Pinça (Garra)",
-        "group": "ui_grp_juntas_h",
-        "order": 5,
-        "min": 0,
-        "max": "180",
-        "step": 1,
-        "topic": "4",
-        "x": 130,
-        "y": 400,
-        "wires": [["fn_pub_eixo_h"]]
-    },
-    {
-        "id": "fn_pub_eixo_h",
-        "type": "function",
-        "z": "tab_braco_grupo_h",
-        "name": "Formatar JSON Eixo",
-        "func": "const eixo = parseInt(msg.topic);\nconst ang = parseInt(msg.payload);\nlet estado = flow.get('ultimo_estado') || [90,90,90,90,90];\nestado[eixo] = ang;\nflow.set('ultimo_estado', estado);\nmsg.payload = { eixo: eixo, ang: ang };\nreturn msg;",
+        "z": "tab_grupo_h",
+        "name": "Salvar Posição & Inserir Log",
+        "func": "const d = msg.payload;\nif (!d || d.base === undefined) return null;\n\nflow.set('ultima_pose', {\n    base: d.base,\n    ombro_dir: d.ombro_dir,\n    ombro_esq: d.ombro_esq,\n    pulso: d.pulso,\n    pinca: d.pinca\n});\n\nconst agora = new Date().toLocaleTimeString('pt-BR');\nconst origem = d.origem || 'MOVIMENTO';\n\nmsg.topic = `INSERT INTO telemetria_logs (data_hora, origem, base, ombro_dir, ombro_esq, pulso, pinca) VALUES ('${agora}', '${origem}', ${d.base}, ${d.ombro_dir}, ${d.ombro_esq}, ${d.pulso}, ${d.pinca});`;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
         "x": 400,
-        "y": 320,
-        "wires": [["mqtt_out_eixo_h"]]
+        "y": 140,
+        "wires": [
+            [
+                "node_sqlite_h"
+            ]
+        ]
     },
     {
-        "id": "mqtt_out_eixo_h",
+        "id": "slider_base",
+        "type": "ui_slider",
+        "z": "tab_grupo_h",
+        "name": "Base",
+        "label": "Canal 0 - Rotação ({{value}}°)",
+        "tooltip": "",
+        "group": "ui_group_ctrl",
+        "order": 1,
+        "width": "10",
+        "height": "1",
+        "passthru": true,
+        "outs": "end",
+        "topic": "base",
+        "topicType": "str",
+        "min": 0,
+        "max": "180",
+        "step": 1,
+        "x": 110,
+        "y": 240,
+        "wires": [
+            [
+                "func_cmd_eixo"
+            ]
+        ]
+    },
+    {
+        "id": "slider_ombro",
+        "type": "ui_slider",
+        "z": "tab_grupo_h",
+        "name": "Ombro",
+        "label": "Canais 1 & 2 - Ombro Dir + Esq ({{value}}°)",
+        "tooltip": "",
+        "group": "ui_group_ctrl",
+        "order": 2,
+        "width": "10",
+        "height": "1",
+        "passthru": true,
+        "outs": "end",
+        "topic": "ombro",
+        "topicType": "str",
+        "min": 0,
+        "max": "180",
+        "step": 1,
+        "x": 110,
+        "y": 290,
+        "wires": [
+            [
+                "func_cmd_eixo"
+            ]
+        ]
+    },
+    {
+        "id": "slider_pulso",
+        "type": "ui_slider",
+        "z": "tab_grupo_h",
+        "name": "Pulso",
+        "label": "Canal 3 - Pulso ({{value}}°)",
+        "tooltip": "",
+        "group": "ui_group_ctrl",
+        "order": 3,
+        "width": "10",
+        "height": "1",
+        "passthru": true,
+        "outs": "end",
+        "topic": "pulso",
+        "topicType": "str",
+        "min": 0,
+        "max": "180",
+        "step": 1,
+        "x": 110,
+        "y": 340,
+        "wires": [
+            [
+                "func_cmd_eixo"
+            ]
+        ]
+    },
+    {
+        "id": "slider_pinca",
+        "type": "ui_slider",
+        "z": "tab_grupo_h",
+        "name": "Pinça",
+        "label": "Canal 4 - Pinça ({{value}}° / Máx 90°)",
+        "tooltip": "",
+        "group": "ui_group_ctrl",
+        "order": 4,
+        "width": "10",
+        "height": "1",
+        "passthru": true,
+        "outs": "end",
+        "topic": "pinca",
+        "topicType": "str",
+        "min": 0,
+        "max": "90",
+        "step": 1,
+        "x": 110,
+        "y": 390,
+        "wires": [
+            [
+                "func_cmd_eixo"
+            ]
+        ]
+    },
+    {
+        "id": "slider_vel",
+        "type": "ui_slider",
+        "z": "tab_grupo_h",
+        "name": "Velocidade",
+        "label": "Velocidade & Rampa ({{value}}%)",
+        "tooltip": "Ajusta a velocidade de cruzeiro da rampa suave",
+        "group": "ui_group_ctrl",
+        "order": 5,
+        "width": "10",
+        "height": "1",
+        "passthru": true,
+        "outs": "end",
+        "topic": "velocidade",
+        "topicType": "str",
+        "min": "10",
+        "max": "100",
+        "step": "5",
+        "x": 130,
+        "y": 450,
+        "wires": [
+            [
+                "func_cmd_vel"
+            ]
+        ]
+    },
+    {
+        "id": "btn_relaxar",
+        "type": "ui_button",
+        "z": "tab_grupo_h",
+        "name": "Relaxar Motores",
+        "group": "ui_group_ctrl",
+        "order": 6,
+        "width": "5",
+        "height": "1",
+        "passthru": false,
+        "label": "🔓 Relaxar Motores (Sem Força)",
+        "tooltip": "Desliga o PWM para não forçar ao tocar no braço",
+        "color": "",
+        "bgcolor": "#d97706",
+        "icon": "",
+        "payload": "{\"acao\":\"relaxar\"}",
+        "payloadType": "json",
+        "topic": "grupo_h/braco6dof/cmd/torque",
+        "topicType": "str",
+        "x": 140,
+        "y": 510,
+        "wires": [
+            [
+                "mqtt_out_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "btn_manter",
+        "type": "ui_button",
+        "z": "tab_grupo_h",
+        "name": "Manter Torque",
+        "group": "ui_group_ctrl",
+        "order": 7,
+        "width": "5",
+        "height": "1",
+        "passthru": false,
+        "label": "🔒 Travar Posição (Torque Ativo)",
+        "tooltip": "Mantém os motores energizados segurando carga",
+        "color": "",
+        "bgcolor": "#2563eb",
+        "icon": "",
+        "payload": "{\"acao\":\"manter\"}",
+        "payloadType": "json",
+        "topic": "grupo_h/braco6dof/cmd/torque",
+        "topicType": "str",
+        "x": 140,
+        "y": 560,
+        "wires": [
+            [
+                "mqtt_out_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "func_cmd_eixo",
+        "type": "function",
+        "z": "tab_grupo_h",
+        "name": "Montar JSON Eixo",
+        "func": "const pose = flow.get('ultima_pose') || {base:90, ombro_dir:90, ombro_esq:90, pulso:90, pinca:45};\nif (msg.topic === 'base') pose.base = msg.payload;\nif (msg.topic === 'ombro') { pose.ombro_dir = msg.payload; pose.ombro_esq = 180 - msg.payload; }\nif (msg.topic === 'pulso') pose.pulso = msg.payload;\nif (msg.topic === 'pinca') pose.pinca = msg.payload;\nflow.set('ultima_pose', pose);\n\nmsg.topic = 'grupo_h/braco6dof/cmd/eixo';\nmsg.payload = { eixo: arguments[0].topic, angulo: Number(msg.payload) };\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 380,
+        "y": 310,
+        "wires": [
+            [
+                "mqtt_out_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "func_cmd_vel",
+        "type": "function",
+        "z": "tab_grupo_h",
+        "name": "Montar JSON Velocidade",
+        "func": "msg.topic = 'grupo_h/braco6dof/cmd/vel';\nmsg.payload = { velocidade: Number(msg.payload) };\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 390,
+        "y": 450,
+        "wires": [
+            [
+                "mqtt_out_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_out_cmd",
         "type": "mqtt out",
-        "z": "tab_braco_grupo_h",
-        "name": "MQTT Cmd Grupo H",
-        "topic": "grupo_h/braco6dof/cmd/eixo",
+        "z": "tab_grupo_h",
+        "name": "Publicar Comando MQTT",
+        "topic": "",
         "qos": "0",
         "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
         "broker": "mqtt_broker_h",
-        "x": 660,
-        "y": 320,
+        "x": 670,
+        "y": 390,
         "wires": []
     },
     {
-        "id": "btn_salvar_passo_h",
+        "id": "btn_gravar_home",
         "type": "ui_button",
-        "z": "tab_braco_grupo_h",
-        "name": "Gravar Passo",
-        "group": "ui_grp_db_h",
+        "z": "tab_grupo_h",
+        "name": "Gravar Posição Inicial",
+        "group": "ui_group_sql",
         "order": 1,
-        "label": "💾 Gravar Passo no SQLite",
-        "x": 140,
-        "y": 480,
-        "wires": [["fn_save_step_h"]]
+        "width": "7",
+        "height": "1",
+        "passthru": false,
+        "label": "🏠 GRAVAR POSIÇÃO INICIAL",
+        "tooltip": "Salva a pose atual como posição inicial no ESP32 e no SQLite",
+        "color": "",
+        "bgcolor": "#059669",
+        "icon": "",
+        "payload": "{\"acao\":\"gravar\"}",
+        "payloadType": "json",
+        "topic": "grupo_h/braco6dof/cmd/home",
+        "topicType": "str",
+        "x": 160,
+        "y": 640,
+        "wires": [
+            [
+                "mqtt_out_cmd"
+            ]
+        ]
     },
     {
-        "id": "fn_save_step_h",
-        "type": "function",
-        "z": "tab_braco_grupo_h",
-        "name": "INSERT Passo Rotina",
-        "func": "const a = flow.get('ultimo_estado') || [90,90,90,90,90];\nmsg.topic = `INSERT INTO passos_rotina (ordem, base, ombro, cotovelo, pulso, pinca) VALUES ((SELECT COALESCE(MAX(ordem),0)+1 FROM passos_rotina), ${a[0]}, ${a[1]}, ${a[2]}, ${a[3]}, ${a[4]});`;\nreturn msg;",
-        "x": 400,
-        "y": 480,
-        "wires": [["sql_exec_h"]]
-    },
-    {
-        "id": "btn_consultar_logs_h",
+        "id": "btn_ir_home",
         "type": "ui_button",
-        "z": "tab_braco_grupo_h",
-        "name": "Atualizar Logs",
-        "group": "ui_grp_db_h",
+        "z": "tab_grupo_h",
+        "name": "Ir para Posição Inicial",
+        "group": "ui_group_sql",
         "order": 2,
-        "label": "🔄 Consultar Histórico SQLite",
-        "x": 150,
-        "y": 520,
-        "wires": [["fn_select_logs_h"]]
+        "width": "7",
+        "height": "1",
+        "passthru": false,
+        "label": "↩️ IR PARA POSIÇÃO INICIAL",
+        "tooltip": "Move o robô suavemente para a posição inicial gravada",
+        "color": "",
+        "bgcolor": "#0284c7",
+        "icon": "",
+        "payload": "{\"acao\":\"ir\"}",
+        "payloadType": "json",
+        "topic": "grupo_h/braco6dof/cmd/home",
+        "topicType": "str",
+        "x": 160,
+        "y": 690,
+        "wires": [
+            [
+                "mqtt_out_cmd"
+            ]
+        ]
     },
     {
-        "id": "fn_select_logs_h",
-        "type": "function",
-        "z": "tab_braco_grupo_h",
-        "name": "SELECT Últimos 10 Logs",
-        "func": "msg.topic = 'SELECT id, data_hora, grupo, evento, base, ombro_dir, ombro_esq, cotovelo, pulso, pinca FROM logs_movimento ORDER BY id DESC LIMIT 10;';\nreturn msg;",
-        "x": 400,
-        "y": 520,
-        "wires": [["sql_exec_h"]]
-    },
-    {
-        "id": "ui_tabela_logs_h",
-        "type": "ui_template",
-        "z": "tab_braco_grupo_h",
-        "group": "ui_grp_db_h",
-        "name": "Tabela SQLite Grupo H",
+        "id": "btn_gravar_passo",
+        "type": "ui_button",
+        "z": "tab_grupo_h",
+        "name": "Gravar Passo",
+        "group": "ui_group_sql",
         "order": 3,
-        "format": "<table style='width:100%; font-size:12px; border-collapse:collapse;'>\n  <tr style='background:#333; color:#fff;'><th>ID</th><th>Hora</th><th>Evento</th><th>Base | Ombro(D/E) | Cot | Pul | Pinça</th></tr>\n  <tr ng-repeat='row in msg.payload' style='border-bottom:1px solid #444;'>\n    <td>{{row.id}}</td><td>{{row.data_hora}}</td><td>{{row.evento}}</td>\n    <td>{{row.base}}° | {{row.ombro_dir}}°/{{row.ombro_esq}}° | {{row.cotovelo}}° | {{row.pulso}}° | {{row.pinca}}°</td>\n  </tr>\n</table>",
-        "x": 870,
-        "y": 140,
-        "wires": [[]]
+        "width": "7",
+        "height": "1",
+        "passthru": false,
+        "label": "💾 GRAVAR PASSO DA ROTINA",
+        "tooltip": "Salva um ponto chave (waypoint) no banco SQLite",
+        "color": "",
+        "bgcolor": "#1d4ed8",
+        "icon": "",
+        "payload": "gravar_passo",
+        "payloadType": "str",
+        "topic": "",
+        "x": 130,
+        "y": 750,
+        "wires": [
+            [
+                "func_gravar_passo"
+            ]
+        ]
+    },
+    {
+        "id": "btn_consultar_sql",
+        "type": "ui_button",
+        "z": "tab_grupo_h",
+        "name": "Atualizar Tabela",
+        "group": "ui_group_sql",
+        "order": 4,
+        "width": "7",
+        "height": "1",
+        "passthru": false,
+        "label": "🔄 ATUALIZAR HISTÓRICO",
+        "tooltip": "Carrega os últimos registros do SQLite",
+        "color": "",
+        "bgcolor": "#334155",
+        "icon": "",
+        "payload": "consultar",
+        "payloadType": "str",
+        "topic": "",
+        "x": 140,
+        "y": 800,
+        "wires": [
+            [
+                "func_select_sql"
+            ]
+        ]
+    },
+    {
+        "id": "func_gravar_passo",
+        "type": "function",
+        "z": "tab_grupo_h",
+        "name": "INSERT Passo Rotina",
+        "func": "const p = flow.get('ultima_pose') || {base:90, ombro_dir:90, ombro_esq:90, pulso:90, pinca:45};\nconst agora = new Date().toLocaleTimeString('pt-BR');\nmsg.topic = `INSERT INTO telemetria_logs (data_hora, origem, base, ombro_dir, ombro_esq, pulso, pinca) VALUES ('${agora}', 'PASSO_ROTINA', ${p.base}, ${p.ombro_dir}, ${p.ombro_esq}, ${p.pulso}, ${p.pinca});`;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 380,
+        "y": 750,
+        "wires": [
+            [
+                "node_sqlite_h",
+                "delay_refresh"
+            ]
+        ]
+    },
+    {
+        "id": "delay_refresh",
+        "type": "delay",
+        "z": "tab_grupo_h",
+        "name": "Aguardar 200ms",
+        "pauseType": "delay",
+        "timeout": "200",
+        "timeoutUnits": "milliseconds",
+        "rate": "1",
+        "nbRateUnits": "1",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": false,
+        "x": 580,
+        "y": 770,
+        "wires": [
+            [
+                "func_select_sql"
+            ]
+        ]
+    },
+    {
+        "id": "func_select_sql",
+        "type": "function",
+        "z": "tab_grupo_h",
+        "name": "SELECT Últimos 15",
+        "func": "msg.topic = \"SELECT id, data_hora, origem, base, ombro_dir, ombro_esq, pulso, pinca FROM telemetria_logs ORDER BY id DESC LIMIT 15;\";\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 370,
+        "y": 800,
+        "wires": [
+            [
+                "node_sqlite_h"
+            ]
+        ]
+    },
+    {
+        "id": "node_sqlite_h",
+        "type": "sqlite",
+        "z": "tab_grupo_h",
+        "mydb": "sql_db_h",
+        "sqlquery": "msg.topic",
+        "sql": "",
+        "name": "SQLite Grupo H",
+        "x": 680,
+        "y": 200,
+        "wires": [
+            [
+                "ui_tabela_sql"
+            ]
+        ]
+    },
+    {
+        "id": "ui_tabela_sql",
+        "type": "ui_template",
+        "z": "tab_grupo_h",
+        "group": "ui_group_sql",
+        "name": "Tabela Ampliada SQLite",
+        "order": 5,
+        "width": "14",
+        "height": "9",
+        "format": "<div style=\"overflow-x:auto; width:100%; font-family: 'Segoe UI', sans-serif;\">\n  <table style=\"width:100%; border-collapse: collapse; font-size: 14px; text-align: center; background: #1e293b; color: #f8fafc; border-radius: 6px; overflow: hidden;\">\n    <thead>\n      <tr style=\"background: #0f172a; color: #38bdf8; border-bottom: 2px solid #334155;\">\n        <th style=\"padding: 10px 8px;\">ID</th>\n        <th style=\"padding: 10px 8px;\">Hora</th>\n        <th style=\"padding: 10px 10px;\">Tipo de Registro</th>\n        <th style=\"padding: 10px 8px;\">Base (C0)</th>\n        <th style=\"padding: 10px 8px;\">Ombro D/E (C1/2)</th>\n        <th style=\"padding: 10px 8px;\">Pulso (C3)</th>\n        <th style=\"padding: 10px 8px;\">Pinça (C4)</th>\n      </tr>\n    </thead>\n    <tbody>\n      <tr ng-repeat=\"row in msg.payload\" style=\"border-bottom: 1px solid #334155;\">\n        <td style=\"padding: 9px 6px; font-weight: bold;\">#{{row.id}}</td>\n        <td style=\"padding: 9px 6px;\">{{row.data_hora}}</td>\n        <td style=\"padding: 9px 8px;\">\n          <span style=\"padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; background: {{row.origem === 'PASSO_ROTINA' ? '#1d4ed8' : (row.origem === 'HOME_GRAVADO' ? '#059669' : '#475569')}};\">\n            {{row.origem}}\n          </span>\n        </td>\n        <td style=\"padding: 9px 6px;\">{{row.base}}°</td>\n        <td style=\"padding: 9px 6px;\">{{row.ombro_dir}}° / {{row.ombro_esq}}°</td>\n        <td style=\"padding: 9px 6px;\">{{row.pulso}}°</td>\n        <td style=\"padding: 9px 6px;\">{{row.pinca}}°</td>\n      </tr>\n      <tr ng-if=\"!msg.payload || msg.payload.length === 0\">\n        <td colspan=\"7\" style=\"padding: 18px; color: #94a3b8;\">Clique em 'Atualizar Histórico' ou mova um slider para carregar os registros.</td>\n      </tr>\n    </tbody>\n  </table>\n</div>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "x": 910,
+        "y": 200,
+        "wires": [
+            []
+        ]
     }
 ]
