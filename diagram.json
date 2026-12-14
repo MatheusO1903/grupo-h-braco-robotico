@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "author": "Grupo H - Braco Robotico 6 Servos",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 20, "left": -120 },
+    { "type": "wokwi-servo", "id": "base_0", "top": -160, "left": 180 },
+    { "type": "wokwi-servo", "id": "ombro_dir_1", "top": -80, "left": 180 },
+    { "type": "wokwi-servo", "id": "ombro_esq_2", "top": 0, "left": 180 },
+    { "type": "wokwi-servo", "id": "cotovelo_4", "top": 80, "left": 180 },
+    { "type": "wokwi-servo", "id": "pulso_5", "top": 160, "left": 180 },
+    { "type": "wokwi-servo", "id": "pinca_6", "top": 240, "left": 180 }
+  ],
+  "connections": [
+    [ "esp:13", "base_0:PWM", "orange", [] ],
+    [ "esp:5V", "base_0:V+", "red", [] ],
+    [ "esp:GND.1", "base_0:GND", "black", [] ],
+
+    [ "esp:12", "ombro_dir_1:PWM", "orange", [] ],
+    [ "esp:5V", "ombro_dir_1:V+", "red", [] ],
+    [ "esp:GND.1", "ombro_dir_1:GND", "black", [] ],
+
+    [ "esp:14", "ombro_esq_2:PWM", "orange", [] ],
+    [ "esp:5V", "ombro_esq_2:V+", "red", [] ],
+    [ "esp:GND.1", "ombro_esq_2:GND", "black", [] ],
+
+    [ "esp:27", "cotovelo_4:PWM", "orange", [] ],
+    [ "esp:5V", "cotovelo_4:V+", "red", [] ],
+    [ "esp:GND.1", "cotovelo_4:GND", "black", [] ],
+
+    [ "esp:26", "pulso_5:PWM", "orange", [] ],
+    [ "esp:5V", "pulso_5:V+", "red", [] ],
+    [ "esp:GND.1", "pulso_5:GND", "black", [] ],
+
+    [ "esp:25", "pinca_6:PWM", "orange", [] ],
+    [ "esp:5V", "pinca_6:V+", "red", [] ],
+    [ "esp:GND.1", "pinca_6:GND", "black", [] ]
+  ]
+}
